@@ -2441,7 +2441,13 @@ fn sort(cx: &mut compositor::Context, args: Args, event: PromptEvent) -> anyhow:
     let (view, doc) = current!(cx.editor);
     let text = doc.text().slice(..);
 
-    let selection = doc.selection(view.id);
+    let init_selection = doc.selection(view.id);
+
+    let selection = if init_selection.len() == 1 {
+        selection::split_on_newline(text, init_selection)
+    } else {
+        init_selection.clone()
+    };
 
     if selection.len() == 1 {
         bail!("Sorting requires multiple selections. Hint: split selection first");
