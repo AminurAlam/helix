@@ -6758,6 +6758,11 @@ fn shell(cx: &mut compositor::Context, cmd: &str, behavior: &ShellBehavior) {
     let config = cx.editor.config();
     let shell = &config.shell;
     let (view, doc) = current!(cx.editor);
+    let init_selection = doc.selection(view.id);
+    if init_selection.len() == 1 && init_selection.iter().map(|x| x.len()).sum::<usize>() == 1 {
+        let end = doc.text().len_chars();
+        doc.set_selection(view.id, Selection::single(0, end));
+    };
     let selection = doc.selection(view.id);
 
     let mut changes = Vec::with_capacity(selection.len());
