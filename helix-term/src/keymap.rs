@@ -364,12 +364,17 @@ impl Default for Keymaps {
 
 /// Merge default config keys with user overwritten keys for custom user config.
 pub fn merge_keys(dst: &mut HashMap<Mode, KeyTrie>, mut delta: HashMap<Mode, KeyTrie>) {
+    let mut normal_delta = delta.get(&Mode::Normal).cloned();
+
     for (mode, keys) in dst {
-        keys.merge_nodes(
-            delta
-                .remove(mode)
-                .unwrap_or_else(|| KeyTrie::Node(KeyTrieNode::default())),
-        )
+        if *mode == Mode::Select {
+            if let Some(normal_keys) = normal_delta.take() {
+                keys.merge_nodes(normal_keys);
+            }
+        }
+        if let Some(mode_keys) = delta.remove(mode) {
+            keys.merge_nodes(mode_keys);
+        }
     }
 }
 
